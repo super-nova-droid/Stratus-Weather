@@ -259,22 +259,28 @@ export function RadarMap({
     citiesWeather.forEach((bundle) => {
       const isSelected = bundle.city.id === activeCityId;
       const tempText = formatTemp(bundle.current.temperatureC, tempUnit);
-      const html = `
-        <div
-          class="w-max -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-transform ${
-            isSelected
-              ? 'border-sky-400/90 bg-[#0d1626]/95 text-sky-100 shadow-lg scale-105'
-              : 'border-slate-700/90 bg-[#0b101b]/90 text-slate-200 hover:border-slate-500'
-          }"
-        >
-          <span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-sky-400' : 'bg-slate-400'}"></span>
-          <span>${bundle.city.name}</span>
-          <span class="font-mono tabular-nums ${isSelected ? 'text-sky-300' : 'text-slate-400'}">${tempText}</span>
-        </div>
-      `;
+
+      const container = document.createElement('div');
+      container.className = `w-max -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-transform ${
+        isSelected
+          ? 'border-sky-400/90 bg-[#0d1626]/95 text-sky-100 shadow-lg scale-105'
+          : 'border-slate-700/90 bg-[#0b101b]/90 text-slate-200 hover:border-slate-500'
+      }`;
+
+      const dot = document.createElement('span');
+      dot.className = `h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-sky-400' : 'bg-slate-400'}`;
+
+      const nameEl = document.createElement('span');
+      nameEl.textContent = bundle.city.name;
+
+      const tempEl = document.createElement('span');
+      tempEl.className = `font-mono tabular-nums ${isSelected ? 'text-sky-300' : 'text-slate-400'}`;
+      tempEl.textContent = tempText;
+
+      container.append(dot, nameEl, tempEl);
 
       const icon = L.divIcon({
-        html,
+        html: container,
         className: 'stratus-city-marker',
         iconSize: [0, 0],
         iconAnchor: [0, 0],

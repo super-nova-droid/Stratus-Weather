@@ -303,3 +303,48 @@ export function sampleAtmosphericField(
 
   return { dbz, tempC, cloudPct };
 }
+
+const SAFE_RADAR_PATH_RE = /^\/[a-zA-Z0-9/_-]+$/;
+
+export function isValidRadarTileSource(host: string, path: string): boolean {
+  if (!SAFE_RADAR_PATH_RE.test(path) || path.includes('..')) {
+    return false;
+  }
+  try {
+    const parsed = new URL(host);
+    if (parsed.protocol !== 'https:') return false;
+    return (
+      parsed.hostname === 'rainviewer.com' || parsed.hostname.endsWith('.rainviewer.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function validateStoredCities(raw: unknown): CityLocation[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((item): item is CityLocation => {
+    if (!item || typeof item !== 'object') return false;
+    const c = item as Record<string, unknown>;
+    return (
+      typeof c.id === 'string' &&
+      c.id.length > 0 &&
+      c.id.length <= 120 &&
+      typeof c.name === 'string' &&
+      c.name.trim().length > 0 &&
+      c.name.length <= 100 &&
+      typeof c.region === 'string' &&
+      typeof c.country === 'string' &&
+      typeof c.timezone === 'string' &&
+      typeof c.lat === 'number' &&
+      Number.isFinite(c.lat) &&
+      c.lat >= -90 &&
+      c.lat <= 90 &&
+      typeof c.lon === 'number' &&
+      Number.isFinite(c.lon) &&
+      c.lon >= -180 &&
+      c.lon <= 180
+    );
+  });
+}
+

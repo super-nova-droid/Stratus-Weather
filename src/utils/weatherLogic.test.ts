@@ -12,9 +12,11 @@ import {
   formatCoordinates,
   formatSpeed,
   formatTemp,
+  isValidRadarTileSource,
   removeCityFromList,
   sampleAtmosphericField,
   sortCityWeatherBundles,
+  validateStoredCities,
 } from './weatherLogic';
 import type { CityLocation, CityWeatherBundle } from '../types/weather';
 
@@ -139,3 +141,45 @@ test('coordinate formatter and atmospheric radar sampler return valid bounded va
   assert.ok(sample.dbz >= 0 && sample.dbz <= 65);
   assert.ok(sample.cloudPct >= 0 && sample.cloudPct <= 100);
 });
+
+test('radar tile source validator permits HTTPS rainviewer origins and rejects untrusted or malformed URLs', () => {
+  assert.equal(
+    isValidRadarTileSource('https://tilecache.rainviewer.com', '/v2/radar/1700000000'),
+    true
+  );
+  assert.equal(
+    isValidRadarTileSource('http://tilecache.rainviewer.com', '/v2/radar/1700000000'),
+    false
+  );
+  assert.equal(
+    isValidRadarTileSource('https://evil.example.com', '/v2/radar/1700000000'),
+    false
+  );
+  assert.equal(
+    isValidRadarTileSource('javascript:alert(1)', '/v2/radar/1700000000'),
+    false
+  );
+  assert.equal(
+    isValidRadarTileSource('https://tilecache.rainviewer.com', '/v2/radar/../secret'),
+    false
+  );
+});
+
+test('stored city validator drops invalid or out-of-range records', () => {
+  const validCity = {
+    id: 'paris-fr',
+    name: 'Paris',
+    region: 'Ile-de-France',
+    country: 'France',
+    lat: 48.8566,
+    lon: 2.3522,
+    timezone: 'Europe/Paris',
+  };
+  const badCoords = { ...validCity, id: 'bad', lat: 999 };
+  const missingName = { ...validCity, id: 'empty', name: '' };
+
+  const result = validateStoredCities([validCity, badCoords, missingName, null, 'invalid']);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, 'paris-fr');
+});
+

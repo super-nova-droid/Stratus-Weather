@@ -6,6 +6,7 @@ import type {
   RadarFrame,
   RadarTimeline,
 } from '../types/weather';
+import { isValidRadarTileSource } from '../utils/weatherLogic';
 
 export const DEFAULT_CITIES: CityLocation[] = [
   {
@@ -595,20 +596,38 @@ export async function fetchRadarTimeline(): Promise<RadarTimeline> {
     });
     if (!res.ok) throw new Error(`RainViewer HTTP ${res.status}`);
     const data = await res.json();
-    const past: RadarFrame[] = (data.radar?.past ?? []).slice(-9).map((f: { time: number; path: string }) => ({
-      time: f.time,
-      path: f.path,
-      isForecast: false,
-    }));
-    const nowcast: RadarFrame[] = (data.radar?.nowcast ?? []).slice(0, 3).map((f: { time: number; path: string }) => ({
-      time: f.time,
-      path: f.path,
-      isForecast: true,
-    }));
+    const host =
+      typeof data.host === 'string' ? data.host : 'https://tilecache.rainviewer.com';
+    const past: RadarFrame[] = (data.radar?.past ?? [])
+      .slice(-9)
+      .filter(
+        (f: { time: unknown; path: unknown }) =>
+          typeof f.time === 'number' &&
+          typeof f.path === 'string' &&
+          isValidRadarTileSource(host, f.path)
+      )
+      .map((f: { time: number; path: string }) => ({
+        time: f.time,
+        path: f.path,
+        isForecast: false,
+      }));
+    const nowcast: RadarFrame[] = (data.radar?.nowcast ?? [])
+      .slice(0, 3)
+      .filter(
+        (f: { time: unknown; path: unknown }) =>
+          typeof f.time === 'number' &&
+          typeof f.path === 'string' &&
+          isValidRadarTileSource(host, f.path)
+      )
+      .map((f: { time: number; path: string }) => ({
+        time: f.time,
+        path: f.path,
+        isForecast: true,
+      }));
     const frames = [...past, ...nowcast];
     if (frames.length === 0) return buildFallbackRadarTimeline();
     return {
-      host: data.host ?? 'https://tilecache.rainviewer.com',
+      host,
       frames,
       hasLiveTiles: true,
     };

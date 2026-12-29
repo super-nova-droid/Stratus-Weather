@@ -20,6 +20,7 @@ import {
   addCityToList,
   classifyWmoCode,
   removeCityFromList,
+  validateStoredCities,
 } from './utils/weatherLogic';
 import { CitySidebar } from './components/CitySidebar';
 import { CurrentWeatherHero } from './components/CurrentWeatherHero';
@@ -40,9 +41,9 @@ function loadSavedCities(): CityLocation[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEYS.cities);
     if (!raw) return DEFAULT_CITIES;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.id && parsed[0]?.name) {
-      return parsed;
+    const valid = validateStoredCities(JSON.parse(raw));
+    if (valid.length > 0) {
+      return valid;
     }
   } catch {
     // ignore storage errors

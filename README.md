@@ -1,11 +1,13 @@
 # Stratus
 
-A dark-themed, dynamic multi-city weather observatory featuring live interactive Doppler radar maps, animated weather icons, 24-hour trajectory charts, and side-by-side station comparisons.
+A dark-themed, dynamic multi-city weather observatory featuring live interactive Doppler radar maps, animated SVG weather icons, 24-hour trajectory charts, and side-by-side station comparisons.
+
+![Stratus Weather Observatory](docs/preview.png)
 
 ## Features
 
 - **Multi-City Station Tracking**: Monitor multiple cities simultaneously with live local clocks, current conditions, daily highs/lows, and instant station switching. Search and add any city worldwide via geocoding, persisted locally in `localStorage`.
-- **Interactive Weather Radar**: Built with Leaflet and Esri Dark Gray Canvas tiles, featuring:
+- **Interactive Weather Radar**: Built with Leaflet and Esri World Dark Gray Canvas tiles, featuring:
   - Live **RainViewer** Doppler precipitation radar frames with playback controls (play/pause, step, `1x`/`2x` speed, timeline scrubber, opacity).
   - Multi-layer overlays: **Precipitation**, animated **Wind** streamlines, **Thermal** contours, and **Cloud Cover**.
   - Interactive station markers and click-anywhere coordinate inspection.
@@ -23,6 +25,12 @@ A dark-themed, dynamic multi-city weather observatory featuring live interactive
 - **Mapping & Radar**: Leaflet, Esri World Dark Gray Canvas, RainViewer API, HTML5 Canvas
 - **Weather Data**: [Open-Meteo](https://open-meteo.com/) Forecast & Geocoding APIs (no API key required)
 - **Icons**: Custom animated SVG weather icons & Lucide React
+
+## Privacy & Security
+
+- **Zero API keys required**: Uses public, read-only HTTPS feeds (Open-Meteo, RainViewer, Esri Dark Gray Canvas).
+- **Local-only storage**: Tracked cities and unit preferences stay strictly in your browser's `localStorage` and are validated on load.
+- **Safe rendering**: Map markers use DOM text nodes (`textContent`) rather than raw HTML interpolation, and radar tile origins are validated against HTTPS RainViewer hosts.
 
 ## Getting Started
 
@@ -47,13 +55,13 @@ npm run dev
 
 Open `http://localhost:3000` in your browser.
 
-### Build & Test
+### Verify & Build
 
 ```bash
 # Type-check
 npm run lint
 
-# Run pure logic unit tests
+# Run unit tests
 npm test
 
 # Production build
