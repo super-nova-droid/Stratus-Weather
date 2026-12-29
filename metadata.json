@@ -1,0 +1,6 @@
+{
+  "name": "Stratus — Dynamic Weather & Radar Dashboard",
+  "description": "Real-time multi-city weather observatory featuring interactive Doppler radar maps, animated weather icons, hourly forecasts, and atmospheric comparisons.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

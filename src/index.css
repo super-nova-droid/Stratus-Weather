@@ -1,0 +1,303 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #090d16;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    letter-spacing: 0.008em;
+    overflow-x: hidden;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Custom subtle scrollbars for obsidian UI */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Leaflet dark styling & clean controls */
+.leaflet-container {
+  background: #0b101b !important;
+  font-family: var(--font-sans) !important;
+  outline: none;
+}
+
+.leaflet-control-attribution {
+  background: rgba(9, 13, 22, 0.78) !important;
+  color: #64748b !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 4px;
+}
+
+.leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
+.leaflet-tile-pane {
+  filter: contrast(1.06) brightness(0.95);
+}
+
+/* Bespoke GPU-composited weather icon animations (transform & opacity only) */
+@keyframes stratus-sun-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stratus-sun-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes stratus-cloud-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(2.6px);
+  }
+}
+
+@keyframes stratus-cloud-drift-alt {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-2.2px);
+  }
+}
+
+@keyframes stratus-rain-fall {
+  0% {
+    transform: translate(0px, -4px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-3.5px, 9px);
+    opacity: 0;
+  }
+}
+
+@keyframes stratus-snow-fall {
+  0% {
+    transform: translate(0px, -3px) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(2.5px, 9px) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stratus-lightning-flash {
+  0%,
+  72%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  81% {
+    opacity: 0.35;
+  }
+  86% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes stratus-fog-slide {
+  0%,
+  100% {
+    transform: translateX(-2px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(2.5px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes stratus-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes stratus-wind-sweep {
+  0%,
+  100% {
+    transform: translateX(-2px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateX(3px);
+    opacity: 1;
+  }
+}
+
+.anim-sun-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-sun-spin 26s linear infinite;
+}
+
+.anim-sun-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-sun-breathe 4.2s ease-in-out infinite;
+}
+
+.anim-cloud-drift {
+  animation: stratus-cloud-drift 6.5s ease-in-out infinite;
+}
+
+.anim-cloud-drift-alt {
+  animation: stratus-cloud-drift-alt 8s ease-in-out infinite;
+}
+
+.anim-rain-1 {
+  animation: stratus-rain-fall 1.15s linear infinite;
+}
+
+.anim-rain-2 {
+  animation: stratus-rain-fall 1.15s linear 0.38s infinite;
+}
+
+.anim-rain-3 {
+  animation: stratus-rain-fall 1.15s linear 0.76s infinite;
+}
+
+.anim-snow-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-snow-fall 2.4s ease-in-out infinite;
+}
+
+.anim-snow-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-snow-fall 2.6s ease-in-out 0.8s infinite;
+}
+
+.anim-snow-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-snow-fall 2.2s ease-in-out 1.4s infinite;
+}
+
+.anim-lightning {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-lightning-flash 3.2s ease-in-out infinite;
+}
+
+.anim-fog-1 {
+  animation: stratus-fog-slide 4.6s ease-in-out infinite;
+}
+
+.anim-fog-2 {
+  animation: stratus-fog-slide 5.4s ease-in-out 1.2s infinite;
+}
+
+.anim-star-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-star-twinkle 3s ease-in-out infinite;
+}
+
+.anim-star-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratus-star-twinkle 3.6s ease-in-out 1.1s infinite;
+}
+
+.anim-wind-1 {
+  animation: stratus-wind-sweep 2.2s ease-in-out infinite;
+}
+
+.anim-wind-2 {
+  animation: stratus-wind-sweep 2.2s ease-in-out 0.7s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sun-spin,
+  .anim-sun-breathe,
+  .anim-cloud-drift,
+  .anim-cloud-drift-alt,
+  .anim-rain-1,
+  .anim-rain-2,
+  .anim-rain-3,
+  .anim-snow-1,
+  .anim-snow-2,
+  .anim-snow-3,
+  .anim-lightning,
+  .anim-fog-1,
+  .anim-fog-2,
+  .anim-star-1,
+  .anim-star-2,
+  .anim-wind-1,
+  .anim-wind-2 {
+    animation: none !important;
+  }
+}
