@@ -42,8 +42,8 @@ A dark-themed, dynamic multi-city weather observatory featuring live interactive
 ### Installation
 
 ```bash
-git clone https://github.com/<your-username>/stratus-weather.git
-cd stratus-weather
+git clone https://github.com/super-nova-droid/Stratus-Weather.git
+cd Stratus-Weather
 npm install
 ```
 

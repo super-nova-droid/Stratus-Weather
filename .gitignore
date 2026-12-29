@@ -8,6 +8,7 @@ dist/
 # Test & coverage outputs
 coverage/
 .playwright-cli/
+public/assets/aistudio/
 
 # Environment variables
 .env*
